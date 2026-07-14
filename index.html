@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#38bdf8" />
+  <title>볼링 점수판</title>
+  <style>
+    :root {
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-300: #7dd3fc;
+      --sky-500: #0ea5e9;
+      --blue-500: #3b82f6;
+      --indigo-600: #4f46e5;
+      --purple-100: #f3e8ff;
+      --purple-400: #c084fc;
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --green-400: #4ade80;
+      --green-500: #22c55e;
+      --green-700: #15803d;
+      --rose-400: #fb7185;
+      --pink-500: #ec4899;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-600: #4b5563;
+      --gray-800: #1f2937;
+      --white: #fff;
+      --shadow: 0 12px 30px rgba(31, 41, 55, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100%;
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo",
+        "Malgun Gothic", system-ui, sans-serif;
+      color: var(--gray-800);
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--sky-100);
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    .hidden { display: none !important; }
+
+    .screen {
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .setup-screen {
+      background: var(--amber-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .setup-card {
+      width: min(100%, 460px);
+      background: var(--white);
+      border: 4px solid var(--amber-400);
+      border-radius: 32px;
+      padding: 26px;
+      box-shadow: 0 9px 0 var(--amber-500), var(--shadow);
+    }
+
+    .title {
+      margin: 0 0 24px;
+      text-align: center;
+      font-size: clamp(2rem, 8vw, 2.6rem);
+      font-weight: 900;
+      color: var(--amber-500);
+    }
+
+    .panel {
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .frame-panel {
+      background: var(--amber-50);
+      border: 2px solid var(--amber-200);
+    }
+
+    .players-panel {
+      background: var(--sky-50);
+      border: 2px solid var(--sky-300);
+    }
+
+    .panel-label {
+      display: block;
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .frame-panel .panel-label { color: var(--amber-700); }
+    .players-panel .panel-label { color: #0369a1; }
+
+    .frame-value {
+      display: block;
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--amber-600);
+      margin-top: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber-500);
+    }
+
+    .player-list {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: grid;
+      gap: 9px;
+    }
+
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      background: var(--white);
+      border: 2px solid var(--sky-300);
+      border-radius: 14px;
+      font-weight: 800;
+    }
+
+    .player-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .delete-btn {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #ffe4e6;
+      color: #e11d48;
+      font-weight: 900;
+    }
+
+    .add-form {
+      display: grid;
+      gap: 9px;
+    }
+
+    .name-input {
+      width: 100%;
+      border: 2px solid var(--sky-300);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--sky-500);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, .18);
+    }
+
+    .primary-btn,
+    .start-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 15px;
+      color: var(--white);
+      font-weight: 900;
+    }
+
+    .primary-btn { background: var(--sky-500); }
+
+    .start-btn {
+      background: var(--green-500);
+      font-size: 1.45rem;
+      padding: 16px;
+    }
+
+    .small-note {
+      margin: 10px 0 0;
+      text-align: center;
+      color: var(--gray-600);
+      font-size: .88rem;
+      line-height: 1.45;
+    }
+
+    .game-screen {
+      background: var(--sky-100);
+    }
+
+    .game-wrap {
+      width: min(100%, 1180px);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--white);
+      border: 4px solid #60a5fa;
+      border-radius: 24px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--blue-500);
+    }
+
+    .status-text {
+      margin: 3px 0 0;
+      font-weight: 800;
+      color: var(--gray-600);
+    }
+
+    .danger-btn {
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: var(--rose-400);
+      color: var(--white);
+      font-weight: 900;
+    }
+
+    .score-card {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--white);
+      border: 4px solid var(--purple-400);
+      border-radius: 24px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    th {
+      background: var(--purple-100);
+      padding: 12px 8px;
+      font-weight: 900;
+    }
+
+    td {
+      padding: 8px 6px;
+      border-top: 1px solid var(--gray-200);
+      border-right: 1px solid var(--gray-200);
+      vertical-align: middle;
+    }
+
+    td:last-child, th:last-child { border-right: 0; }
+
+    tr.current-row { background: #fef9c3; }
+
+    .name-cell {
+      min-width: 105px;
+      font-weight: 900;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--white);
+      box-shadow: 2px 0 0 var(--gray-200);
+    }
+
+    tr.current-row .name-cell { background: #fef9c3; }
+
+    .frame-cell { min-width: 66px; }
+
+    .rolls {
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--gray-600);
+    }
+
+    .frame-score {
+      min-height: 28px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--indigo-600);
+    }
+
+    .total-cell {
+      min-width: 74px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--pink-500);
+    }
+
+    .turn-card {
+      background: var(--white);
+      border: 4px solid var(--green-400);
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .turn-title {
+      margin: 0 0 5px;
+      font-size: clamp(1.25rem, 5vw, 1.7rem);
+      font-weight: 900;
+    }
+
+    .turn-subtitle {
+      margin: 0 0 16px;
+      color: var(--green-700);
+      font-weight: 900;
+    }
+
+    .pin-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .pin-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 17px;
+      background: var(--blue-500);
+      color: var(--white);
+      font-size: 1.25rem;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #1d4ed8;
+      transition: transform .05s ease, box-shadow .05s ease;
+    }
+
+    .pin-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1d4ed8;
+    }
+
+    .result-card {
+      background: var(--white);
+      border: 4px solid var(--amber-400);
+      border-radius: 24px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .result-title {
+      margin: 0 0 22px;
+      color: var(--amber-500);
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 900;
+    }
+
+    .ranking {
+      width: min(100%, 420px);
+      margin: 0 auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: 60px 1fr 80px;
+      gap: 10px;
+      align-items: center;
+      padding: 13px;
+      border: 2px solid var(--amber-200);
+      border-radius: 14px;
+      background: var(--amber-50);
+      font-weight: 900;
+    }
+
+    .rank-score { color: var(--indigo-600); }
+
+    .new-game-btn {
+      width: min(100%, 420px);
+      margin-top: 22px;
+      padding: 15px;
+      border-radius: 15px;
+      background: var(--green-500);
+      color: var(--white);
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(31, 41, 55, .94);
+      color: var(--white);
+      font-weight: 800;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 520px) {
+      .screen { padding: 10px; }
+      .setup-card { padding: 20px 16px; border-radius: 25px; }
+      .panel { padding: 16px; }
+      .topbar { align-items: flex-start; }
+      .danger-btn { padding: 9px 12px; }
+      .pin-btn { width: 54px; height: 54px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="setupScreen" class="screen setup-screen">
+      <div class="setup-card">
+        <h1 class="title">🎳 볼링 점수판</h1>
+
+        <div class="panel frame-panel">
+          <label class="panel-label" for="frameRange">프레임 수 (3~10)</label>
+          <input id="frameRange" type="range" min="3" max="10" value="10" />
+          <span id="frameValue" class="frame-value">10</span>
+        </div>
+
+        <div class="panel players-panel">
+          <span class="panel-label">참가자</span>
+          <ul id="playerList" class="player-list"></ul>
+
+          <form id="addPlayerForm" class="add-form">
+            <input
+              id="playerNameInput"
+              class="name-input"
+              type="text"
+              maxlength="12"
+              autocomplete="off"
+              placeholder="이름 입력"
+            />
+            <button id="addPlayerButton" class="primary-btn" type="submit">추가</button>
+          </form>
+          <p class="small-note">최대 8명까지 추가할 수 있습니다.</p>
+        </div>
+
+        <button id="startButton" class="start-btn" type="button" disabled>
+          게임 시작! 🚀
+        </button>
+        <p class="small-note">진행 상황은 이 기기에 자동으로 저장됩니다.</p>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen hidden">
+      <div class="game-wrap">
+        <header class="topbar">
+          <div>
+            <h1 class="game-title">🎳 볼링 점수판</h1>
+            <p id="statusText" class="status-text"></p>
+          </div>
+          <button id="resetButton" class="danger-btn" type="button">처음부터</button>
+        </header>
+
+        <div id="scoreCard" class="score-card">
+          <table aria-label="볼링 점수표">
+            <thead id="scoreHead"></thead>
+            <tbody id="scoreBody"></tbody>
+          </table>
+        </div>
+
+        <section id="turnCard" class="turn-card">
+          <h2 id="turnTitle" class="turn-title"></h2>
+          <p id="turnSubtitle" class="turn-subtitle"></p>
+          <div id="pinButtons" class="pin-buttons"></div>
+        </section>
+
+        <section id="resultCard" class="result-card hidden">
+          <h2 class="result-title">🏆 최종 순위 🏆</h2>
+          <div id="ranking" class="ranking"></div>
+          <button id="newGameButton" class="new-game-btn" type="button">새 게임 시작</button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "pe-bowling-scoreboard-v1";
+
+    const defaultState = () => ({
+      maxFrames: 10,
+      isGameStarted: false,
+      isGameOver: false,
+      players: [],
+      currentPlayerIndex: 0,
+      currentFrame: 1,
+      currentRollInFrame: 1
+    });
+
+    let state = loadState();
+
+    const setupScreen = document.getElementById("setupScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const frameRange = document.getElementById("frameRange");
+    const frameValue = document.getElementById("frameValue");
+    const playerList = document.getElementById("playerList");
+    const addPlayerForm = document.getElementById("addPlayerForm");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const addPlayerButton = document.getElementById("addPlayerButton");
+    const startButton = document.getElementById("startButton");
+    const resetButton = document.getElementById("resetButton");
+    const scoreHead = document.getElementById("scoreHead");
+    const scoreBody = document.getElementById("scoreBody");
+    const statusText = document.getElementById("statusText");
+    const turnCard = document.getElementById("turnCard");
+    const turnTitle = document.getElementById("turnTitle");
+    const turnSubtitle = document.getElementById("turnSubtitle");
+    const pinButtons = document.getElementById("pinButtons");
+    const resultCard = document.getElementById("resultCard");
+    const ranking = document.getElementById("ranking");
+    const newGameButton = document.getElementById("newGameButton");
+    const toast = document.getElementById("toast");
+
+    frameRange.addEventListener("input", () => {
+      state.maxFrames = Number(frameRange.value);
+      saveState();
+      renderSetup();
+    });
+
+    addPlayerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (state.players.length >= 8) {
+        showToast("참가자는 최대 8명까지 추가할 수 있어요.");
+        return;
+      }
+
+      const enteredName = playerNameInput.value.trim();
+      const name = enteredName || `선수 ${state.players.length + 1}`;
+
+      state.players.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name,
+        frames: [],
+        totalScore: 0,
+        frameScores: []
+      });
+
+      playerNameInput.value = "";
+      saveState();
+      renderSetup();
+      playerNameInput.focus();
+    });
+
+    startButton.addEventListener("click", startGame);
+    resetButton.addEventListener("click", confirmReset);
+    newGameButton.addEventListener("click", resetGame);
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return defaultState();
+
+        const parsed = JSON.parse(saved);
+        const initial = defaultState();
+
+        return {
+          ...initial,
+          ...parsed,
+          players: Array.isArray(parsed.players) ? parsed.players : []
+        };
+      } catch (error) {
+        console.warn("저장된 게임을 불러오지 못했습니다.", error);
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    function removePlayer(id) {
+      state.players = state.players.filter((player) => player.id !== id);
+      saveState();
+      renderSetup();
+    }
+
+    function startGame() {
+      if (state.players.length === 0) {
+        showToast("참가자를 한 명 이상 추가해 주세요.");
+        return;
+      }
+
+      state.players = state.players.map((player) => ({
+        ...player,
+        frames: [],
+        totalScore: 0,
+        frameScores: []
+      }));
+      state.currentPlayerIndex = 0;
+      state.currentFrame = 1;
+      state.currentRollInFrame = 1;
+      state.isGameOver = false;
+      state.isGameStarted = true;
+      saveState();
+      render();
+    }
+
+    function confirmReset() {
+      const ok = window.confirm("현재 기록을 모두 지우고 처음 화면으로 돌아갈까요?");
+      if (ok) resetGame();
+    }
+
+    function resetGame() {
+      const names = state.players.map((player) => ({
+        id: player.id,
+        name: player.name,
+        frames: [],
+        totalScore: 0,
+        frameScores: []
+      }));
+
+      state = {
+        ...defaultState(),
+        maxFrames: state.maxFrames,
+        players: names
+      };
+
+      saveState();
+      render();
+    }
+
+    function calculateScores(frames, maxFrames) {
+      let cumulative = 0;
+      const frameScores = [];
+
+      for (let frameIndex = 0; frameIndex < maxFrames; frameIndex += 1) {
+        const frame = frames[frameIndex];
+
+        if (!frame || !Array.isArray(frame.rolls) || frame.rolls.length === 0) {
+          frameScores.push(null);
+          continue;
+        }
+
+        const rolls = frame.rolls;
+        const isLastFrame = frameIndex === maxFrames - 1;
+        let frameScore = null;
+
+        if (isLastFrame) {
+          const first = rolls[0] ?? 0;
+          const second = rolls[1];
+          const earnedBonus = first === 10 || (second !== undefined && first + second === 10);
+          const requiredRolls = earnedBonus ? 3 : 2;
+
+          if (rolls.length >= requiredRolls) {
+            frameScore = rolls.slice(0, requiredRolls).reduce((sum, value) => sum + value, 0);
+          }
+        } else if (rolls[0] === 10) {
+          const bonus = getNextRolls(frames, frameIndex + 1, 2, maxFrames);
+          if (bonus.length === 2) {
+            frameScore = 10 + bonus[0] + bonus[1];
+          }
+        } else if (rolls.length >= 2) {
+          const firstTwo = rolls[0] + rolls[1];
+
+          if (firstTwo === 10) {
+            const bonus = getNextRolls(frames, frameIndex + 1, 1, maxFrames);
+            if (bonus.length === 1) {
+              frameScore = 10 + bonus[0];
+            }
+          } else {
+            frameScore = firstTwo;
+          }
+        }
+
+        if (frameScore === null) {
+          frameScores.push(null);
+        } else {
+          cumulative += frameScore;
+          frameScores.push(cumulative);
+        }
+      }
+
+      const lastKnownScore = [...frameScores].reverse().find((value) => value !== null);
+      return {
+        total: lastKnownScore ?? 0,
+        frameScores
+      };
+    }
+
+    function getNextRolls(frames, startFrameIndex, count, maxFrames) {
+      const rolls = [];
+
+      for (
+        let frameIndex = startFrameIndex;
+        frameIndex < maxFrames && rolls.length < count;
+        frameIndex += 1
+      ) {
+        const frameRolls = frames[frameIndex]?.rolls || [];
+
+        for (const roll of frameRolls) {
+          rolls.push(roll);
+          if (rolls.length === count) break;
+        }
+      }
+
+      return rolls;
+    }
+
+    function handleRoll(pins) {
+      if (
+        !state.isGameStarted ||
+        state.isGameOver ||
+        !state.players[state.currentPlayerIndex]
+      ) {
+        return;
+      }
+
+      const player = state.players[state.currentPlayerIndex];
+      const frameIndex = state.currentFrame - 1;
+
+      if (!player.frames[frameIndex]) {
+        player.frames[frameIndex] = { rolls: [] };
+      }
+
+      player.frames[frameIndex].rolls.push(pins);
+
+      const scoreResult = calculateScores(player.frames, state.maxFrames);
+      player.totalScore = scoreResult.total;
+      player.frameScores = scoreResult.frameScores;
+
+      const rolls = player.frames[frameIndex].rolls;
+      const isLastFrame = state.currentFrame === state.maxFrames;
+      let frameFinished = false;
+
+      if (isLastFrame) {
+        const first = rolls[0] ?? 0;
+        const second = rolls[1];
+        const earnedBonus = first === 10 || (
+          second !== undefined && first + second === 10
+        );
+
+        frameFinished = earnedBonus ? rolls.length >= 3 : rolls.length >= 2;
+      } else {
+        frameFinished = rolls[0] === 10 || rolls.length >= 2;
+      }
+
+      if (frameFinished) {
+        state.currentRollInFrame = 1;
+
+        if (state.currentPlayerIndex < state.players.length - 1) {
+          state.currentPlayerIndex += 1;
+        } else if (state.currentFrame < state.maxFrames) {
+          state.currentPlayerIndex = 0;
+          state.currentFrame += 1;
+        } else {
+          state.isGameOver = true;
+        }
+      } else {
+        state.currentRollInFrame = rolls.length + 1;
+      }
+
+      // 다음 프레임이 입력된 뒤 이전 스트라이크/스페어 점수도 다시 계산
+      state.players = state.players.map((existingPlayer) => {
+        const result = calculateScores(existingPlayer.frames, state.maxFrames);
+        return {
+          ...existingPlayer,
+          totalScore: result.total,
+          frameScores: result.frameScores
+        };
+      });
+
+      saveState();
+      renderGame();
+    }
+
+    function getAvailablePins() {
+      if (
+        !state.isGameStarted ||
+        state.isGameOver ||
+        !state.players[state.currentPlayerIndex]
+      ) {
+        return [];
+      }
+
+      const player = state.players[state.currentPlayerIndex];
+      const rolls = player.frames[state.currentFrame - 1]?.rolls || [];
+      const isLastFrame = state.currentFrame === state.maxFrames;
+      let maxPins = 10;
+
+      if (!isLastFrame) {
+        if (rolls.length === 1 && rolls[0] !== 10) {
+          maxPins = 10 - rolls[0];
+        }
+      } else {
+        if (rolls.length === 1) {
+          if (rolls[0] !== 10) {
+            maxPins = 10 - rolls[0];
+          }
+        } else if (rolls.length === 2) {
+          const first = rolls[0];
+          const second = rolls[1];
+
+          if (first === 10) {
+            // 두 번째 공이 스트라이크면 핀이 다시 세워짐
+            maxPins = second === 10 ? 10 : 10 - second;
+          } else if (first + second === 10) {
+            // 스페어 뒤 보너스 공은 핀이 다시 세워짐
+            maxPins = 10;
+          }
+        }
+      }
+
+      return Array.from({ length: maxPins + 1 }, (_, index) => index);
+    }
+
+    function formatRolls(rolls, frameIndex) {
+      if (!rolls || rolls.length === 0) return [];
+
+      const isLastFrame = frameIndex === state.maxFrames - 1;
+      const result = [];
+
+      rolls.forEach((roll, rollIndex) => {
+        if (roll === 10) {
+          result.push("X");
+          return;
+        }
+
+        if (!isLastFrame && rollIndex === 1 && rolls[0] + roll === 10) {
+          result.push("/");
+          return;
+        }
+
+        if (
+          isLastFrame &&
+          rollIndex === 1 &&
+          rolls[0] !== 10 &&
+          rolls[0] + roll === 10
+        ) {
+          result.push("/");
+          return;
+        }
+
+        if (
+          isLastFrame &&
+          rollIndex === 2 &&
+          rolls[0] === 10 &&
+          rolls[1] !== 10 &&
+          rolls[1] + roll === 10
+        ) {
+          result.push("/");
+          return;
+        }
+
+        result.push(String(roll));
+      });
+
+      return result;
+    }
+
+    function render() {
+      frameRange.value = String(state.maxFrames);
+
+      if (state.isGameStarted) {
+        setupScreen.classList.add("hidden");
+        gameScreen.classList.remove("hidden");
+        renderGame();
+      } else {
+        gameScreen.classList.add("hidden");
+        setupScreen.classList.remove("hidden");
+        renderSetup();
+      }
+    }
+
+    function renderSetup() {
+      frameValue.textContent = String(state.maxFrames);
+      frameRange.value = String(state.maxFrames);
+      playerList.innerHTML = "";
+
+      state.players.forEach((player) => {
+        const item = document.createElement("li");
+        item.className = "player-item";
+
+        const name = document.createElement("span");
+        name.className = "player-name";
+        name.textContent = `👤 ${player.name}`;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "delete-btn";
+        button.textContent = "✕";
+        button.setAttribute("aria-label", `${player.name} 삭제`);
+        button.addEventListener("click", () => removePlayer(player.id));
+
+        item.append(name, button);
+        playerList.appendChild(item);
+      });
+
+      const full = state.players.length >= 8;
+      addPlayerButton.disabled = full;
+      playerNameInput.disabled = full;
+      startButton.disabled = state.players.length === 0;
+    }
+
+    function renderGame() {
+      if (!state.isGameStarted) return;
+
+      renderScoreTable();
+
+      if (state.isGameOver) {
+        statusText.textContent = "게임이 끝났습니다.";
+        turnCard.classList.add("hidden");
+        resultCard.classList.remove("hidden");
+        renderRanking();
+      } else {
+        const currentPlayer = state.players[state.currentPlayerIndex];
+        statusText.textContent =
+          `${state.currentFrame}프레임 · ${state.currentRollInFrame}번째 투구`;
+        turnTitle.textContent = `${currentPlayer.name} 어린이 차례!`;
+        turnSubtitle.textContent =
+          `${state.currentFrame}프레임 · ${state.currentRollInFrame}번째 투구`;
+
+        resultCard.classList.add("hidden");
+        turnCard.classList.remove("hidden");
+        renderPinButtons();
+      }
+    }
+
+    function renderScoreTable() {
+      const headerCells = ['<th class="name-cell">이름</th>'];
+
+      for (let frame = 1; frame <= state.maxFrames; frame += 1) {
+        headerCells.push(`<th class="frame-cell">${frame}</th>`);
+      }
+
+      headerCells.push('<th class="total-cell">합계</th>');
+      scoreHead.innerHTML = `<tr>${headerCells.join("")}</tr>`;
+
+      scoreBody.innerHTML = state.players.map((player, playerIndex) => {
+        const frameCells = [];
+
+        for (let frameIndex = 0; frameIndex < state.maxFrames; frameIndex += 1) {
+          const rolls = formatRolls(player.frames[frameIndex]?.rolls || [], frameIndex);
+          const score = player.frameScores?.[frameIndex];
+
+          frameCells.push(`
+            <td class="frame-cell">
+              <div class="rolls">${rolls.map((roll) => `<span>${escapeHtml(roll)}</span>`).join("")}</div>
+              <div class="frame-score">${score ?? ""}</div>
+            </td>
+          `);
+        }
+
+        const currentClass =
+          !state.isGameOver && playerIndex === state.currentPlayerIndex
+            ? "current-row"
+            : "";
+
+        return `
+          <tr class="${currentClass}">
+            <td class="name-cell">${escapeHtml(player.name)}</td>
+            ${frameCells.join("")}
+            <td class="total-cell">${player.totalScore}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPinButtons() {
+      pinButtons.innerHTML = "";
+
+      getAvailablePins().forEach((pins) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pin-btn";
+        button.textContent = String(pins);
+        button.setAttribute("aria-label", `${pins}핀`);
+        button.addEventListener("click", () => handleRoll(pins));
+        pinButtons.appendChild(button);
+      });
+    }
+
+    function renderRanking() {
+      const sorted = [...state.players].sort((a, b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.name.localeCompare(b.name, "ko");
+      });
+
+      ranking.innerHTML = sorted.map((player, index) => `
+        <div class="rank-item">
+          <span>${index + 1}등</span>
+          <span>${escapeHtml(player.name)}</span>
+          <span class="rank-score">${player.totalScore}점</span>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
